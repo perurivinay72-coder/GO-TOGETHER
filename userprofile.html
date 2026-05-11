@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Profile - GoTogether</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: #787878;
+        }
+
+        body {
+            max-width: 390px;
+            margin: 0 auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-color: #e4e4e4;
+            border-left: 1px solid #787878;
+            border-right: 1px solid #787878;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ── Page Header ─────────────────────────────────── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 28px 22px 20px;
+        }
+
+        .back-btn {
+            font-size: 22px;
+            color: #C99700;
+            cursor: pointer;
+            line-height: 1;
+            text-decoration: none;
+            font-weight: 400;
+        }
+
+        .page-header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #C99700;
+        }
+
+        /* ── Fields List ─────────────────────────────────── */
+        .fields-list {
+            flex: 1;
+            padding: 0 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        /* Each field row */
+        .field-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #d4d4d4;
+        }
+
+        .field-row:last-child { border-bottom: none; }
+
+        /* Icon circle */
+        .field-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .field-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #777;
+        }
+
+        /* Text block */
+        .field-text {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.3px;
+            text-transform: none;
+        }
+
+        .field-value {
+            font-size: 14px;
+            font-weight: 400;
+            color: #222;
+        }
+
+        /* Chevron for tappable rows */
+        .field-chevron {
+            font-size: 18px;
+            color: #aaa;
+            font-weight: 400;
+            flex-shrink: 0;
+        }
+
+        /* ── Update Profile Button ───────────────────────── */
+        .btn-update {
+            display: block;
+            width: fit-content;
+            margin: 32px auto 40px;
+            background-color: #C99700;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            font-family: 'Inter', sans-serif;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 52px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(201,151,0,0.35);
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .btn-update:active {
+            opacity: 0.88;
+            transform: scale(0.97);
+        }
+
+        /* ── Desktop phone frame ─────────────────────────── */
+        @media (min-width: 430px) {
+            body {
+                border-radius: 44px;
+                box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+                min-height: min(844px, 100dvh);
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="page-header">
+        <a class="back-btn" id="back-btn" href="profile.html">←</a>
+        <span class="page-header-title">Profile</span>
+    </div>
+
+    <!-- Fields -->
+    <div class="fields-list">
+
+        <!-- Name -->
+        <div class="field-row">
+            <div class="field-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="field-text">
+                <span class="field-label">Name</span>
+                <span class="field-value" id="disp-name">—</span>
+            </div>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="field-row">
+            <div class="field-icon">
+                <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            </div>
+            <div class="field-text">
+                <span class="field-label">Phone Number</span>
+                <span class="field-value" id="disp-phone">—</span>
+            </div>
+        </div>
+
+        <!-- Email -->
+        <div class="field-row">
+            <div class="field-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </div>
+            <div class="field-text">
+                <span class="field-label">Email</span>
+                <span class="field-value" id="disp-email">—</span>
+            </div>
+        </div>
+
+        <!-- Gender -->
+        <div class="field-row">
+            <div class="field-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0-6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+            </div>
+            <div class="field-text">
+                <span class="field-label">Gender</span>
+                <span class="field-value" id="disp-gender">—</span>
+            </div>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="field-row">
+            <div class="field-icon">
+                <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+            </div>
+            <div class="field-text">
+                <span class="field-label">Date Of Birth</span>
+                <span class="field-value" id="disp-dob">—</span>
+            </div>
+        </div>
+
+        <!-- Update Password -->
+        <div class="field-row" id="row-password" style="cursor:pointer;" onclick="window.location.href='updatepassword.html'">
+            <div class="field-icon">
+                <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            </div>
+            <div class="field-text">
+                <span class="field-label">Update Password</span>
+                <span class="field-value">••••••••</span>
+            </div>
+            <span class="field-chevron">›</span>
+        </div>
+
+        <!-- Emergency Contact -->
+        <div class="field-row" id="row-emergency" style="cursor:pointer;" onclick="alert('Emergency contacts coming soon!')">
+            <div class="field-icon">
+                <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/><path d="M19 3h-2v2h-2v2h2v2h2V7h2V5h-2z" opacity="0.8"/></svg>
+            </div>
+            <div class="field-text">
+                <span class="field-label">Emergency Contact</span>
+                <span class="field-value" style="font-size:12px; color:#888;">Father, Mother, Sister, Brother, Friend</span>
+            </div>
+            <span class="field-chevron">›</span>
+        </div>
+
+    </div>
+
+    <!-- Update Profile Button -->
+    <button class="btn-update" id="update-profile-btn" onclick="window.location.href='updateprofile.html'">Update Profile</button>
+
+    <script>
+        // ── Populate fields from localStorage ────────────
+        (function () {
+            const first  = localStorage.getItem('gt_firstName') || '';
+            const last   = localStorage.getItem('gt_lastName')  || '';
+            const mobile = localStorage.getItem('gt_mobile')    || '';
+            const gender = localStorage.getItem('gt_gender')    || '';
+            const dob    = localStorage.getItem('gt_dob')       || '';
+            const email  = localStorage.getItem('gt_email')     || '';
+
+            // Name: Last First style (matches reference "Peruri Vinay")
+            if (first || last) {
+                document.getElementById('disp-name').textContent = (last + ' ' + first).trim();
+            }
+
+            // Phone — prefix +91 if 10 digits
+            if (mobile) {
+                document.getElementById('disp-phone').textContent =
+                    mobile.startsWith('+') ? mobile : '+91' + mobile;
+            }
+
+            // Email
+            if (email) {
+                document.getElementById('disp-email').textContent = email;
+            }
+
+            // Gender — capitalise first letter
+            if (gender) {
+                const gMap = { male: 'Male', female: 'Female', other: 'Other', 'prefer-not': 'Prefer not to say' };
+                document.getElementById('disp-gender').textContent = gMap[gender] || gender;
+            }
+
+            // Date of Birth — format YYYY-MM-DD → DD-MM-YYYY
+            if (dob) {
+                const parts = dob.split('-');
+                document.getElementById('disp-dob').textContent =
+                    parts.length === 3 ? parts[2] + '-' + parts[1] + '-' + parts[0] : dob;
+            }
+        })();
+    </script>
+</body>
+</html>
+

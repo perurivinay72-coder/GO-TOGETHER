@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoTogether - Welcome</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #828282;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .app-container {
+            width: 390px;
+            height: 844px;
+            max-height: 100vh;
+            background-color: #e0e0e0;
+            position: relative;
+            overflow: hidden;
+            border-radius: 40px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* ── Road ──────────────────────────────────────────────
+           Midpoint of line from bottom-right (390,844) to
+           top-center (195,0) = (292,422) → left:75%, top:50%.
+           Angle from vertical = atan(195/844) ≈ 13deg clockwise.
+           ──────────────────────────────────────────────────── */
+        .road {
+            position: absolute;
+            top: 50%;
+            left: 65%;
+            /* keeps road in center-right zone */
+            /* Negative rotation flips the tilt: / shape (bottom-right → top-center) */
+            transform: translate(-50%, -50%) rotate(-13deg);
+            width: 148px;
+            height: 160%;
+            /* bleed past both card edges */
+            background-color: #d4990f;
+            display: flex;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        /* Dashed centre line — big bars, wide gaps, very few visible */
+        .road::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 100%;
+            background-image: repeating-linear-gradient(to bottom,
+                    #e8e8e8 0px,
+                    #e8e8e8 45px,
+                    /* large dash */
+                    transparent 45px,
+                    transparent 175px
+                    /* huge gap → only 3-4 bars visible */
+                );
+        }
+
+        /* ── Brand / Logo ───────────────────────────────────── */
+        .brand-container {
+            position: absolute;
+            top: 50%;
+            left: 32px;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10;
+            mix-blend-mode: multiply; /* removes white box from PNG */
+        }
+
+        .logo-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .brand-text {
+            font-size: 32px;
+            color: #111;
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+        }
+
+        .brand-text .go {
+            font-weight: 400;
+        }
+
+        .brand-text .tog {
+            font-weight: 700;
+        }
+
+        /* ── Get Started Button ─────────────────────────────── */
+        .get-started-btn {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #d4990f;
+            color: #fff;
+            padding: 15px 44px;
+            border-radius: 50px;
+            /* full pill */
+            font-size: 16px;
+            font-weight: 500;
+            text-decoration: none;
+            border: none;
+            box-shadow: 0 6px 18px rgba(212, 153, 15, 0.35);
+            cursor: pointer;
+            z-index: 10;
+            white-space: nowrap;
+            transition: opacity 0.2s, transform 0.15s;
+            display: inline-block;
+        }
+
+        .get-started-btn:active {
+            opacity: 0.85;
+            transform: translateX(-50%) scale(0.97);
+        }
+
+        /* Responsive – on tiny screens remove the phone frame */
+        @media (max-width: 420px) {
+            body {
+                background-color: #e0e0e0;
+            }
+
+            .app-container {
+                width: 100%;
+                height: 100dvh;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Diagonal Road – centered on card, tilted top-right → bottom-left -->
+        <div class="road"></div>
+
+        <!-- Logo -->
+        <div class="brand-container">
+            <img src="images/logo.png" alt="GoTogether Logo" class="logo-img">
+            <div class="brand-text">
+                <span class="go">Go</span><span class="tog">Together</span>
+            </div>
+        </div>
+
+        <!-- CTA Button -->
+        <a href="signup.html" class="get-started-btn">Get Started</a>
+
+    </div>
+
+</body>
+
+</html>
