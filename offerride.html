@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Offer a Ride - GoTogether</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -272,6 +275,17 @@
         <input type="date" class="input-field" id="ride-date" placeholder="Date">
     </div>
 
+    <!-- Map Container (Hidden initially) -->
+    <div id="map-container" style="margin: 16px 22px 0; height: 220px; border-radius: 12px; overflow: hidden; display: none; border: 1px solid #c8c8c8; z-index: 1;">
+        <div id="map" style="width: 100%; height: 100%;"></div>
+    </div>
+
+    <!-- Price Container -->
+    <div id="price-container" style="margin: 16px 22px 0; padding: 16px; background-color: #fff; border-radius: 12px; display: none; align-items: center; justify-content: space-between; border: 1px solid #c8c8c8; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+        <span style="font-size: 14px; font-weight: 600; color: #333;">Estimated Fare (per seat)</span>
+        <span id="estimated-price" style="font-size: 18px; font-weight: 700; color: #C99700;">₹0</span>
+    </div>
+
     <!-- Button -->
     <button class="btn-post-ride" id="post-ride-btn" onclick="postRide()">POST RIDE</button>
 
@@ -300,6 +314,10 @@
         </div>
     </div>
 
+    <!-- Leaflet JS & Routing -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
     <script>
         function postRide() {
             const from = document.getElementById('starting-from').value;
@@ -309,13 +327,113 @@
                 alert('Please fill in all fields.');
                 return;
             }
+
+            const first = localStorage.getItem('gt_firstName') || 'User';
+            const last  = localStorage.getItem('gt_lastName') || '';
+            const currentUser = (first + ' ' + last).trim() || 'Driver';
+
+            const newRide = {
+                id: Date.now().toString(),
+                driver: currentUser,
+                from: from,
+                to: to,
+                date: date,
+                price: window.currentRidePrice || 150, // default if map didn't load
+                vehicle: 'car',
+                seats: 3,
+                time: '10:00 am',
+                duration: '2hr'
+            };
+
+            let availableRides = JSON.parse(localStorage.getItem('gt_availableRides') || '[]');
+            availableRides.push(newRide);
+            localStorage.setItem('gt_availableRides', JSON.stringify(availableRides));
+
             window.location.href = 'rideposted.html';
         }
 
         function fillHistory(from, to) {
             document.getElementById('starting-from').value = from;
             document.getElementById('going-to').value = to;
+            showRoute(); // Trigger map update
         }
+
+        // --- MAP LOGIC ---
+        let map, routingControl;
+
+        function initMap() {
+            map = L.map('map').setView([16.5062, 80.6480], 7); // Default center (Andhra Pradesh)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+        }
+
+        async function getCoordinates(city) {
+            try {
+                // Free Geocoding API via OpenStreetMap
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}`);
+                const data = await response.json();
+                if (data && data.length > 0) {
+                    return L.latLng(data[0].lat, data[0].lon);
+                }
+            } catch (e) {
+                console.error("Geocoding failed for", city);
+            }
+            return null;
+        }
+
+        async function showRoute() {
+            const pickup = document.getElementById('starting-from').value;
+            const dest = document.getElementById('going-to').value;
+
+            if (pickup && dest) {
+                document.getElementById('map-container').style.display = 'block';
+                if (!map) {
+                    initMap();
+                } else {
+                    map.invalidateSize(); // Fix map size if it was hidden
+                }
+
+                const startLatLng = await getCoordinates(pickup);
+                const endLatLng = await getCoordinates(dest);
+
+                if (startLatLng && endLatLng) {
+                    if (routingControl) {
+                        map.removeControl(routingControl);
+                    }
+
+                    // Draw route
+                    routingControl = L.Routing.control({
+                        waypoints: [startLatLng, endLatLng],
+                        routeWhileDragging: false,
+                        addWaypoints: false,
+                        show: false, // Hide the text instructions overlay
+                        lineOptions: {
+                            styles: [{color: '#C99700', opacity: 0.8, weight: 5}]
+                        },
+                        createMarker: function(i, wp) {
+                            return L.marker(wp.latLng);
+                        }
+                    }).addTo(map);
+
+                    routingControl.on('routesfound', function(e) {
+                        const distanceKm = e.routes[0].summary.totalDistance / 1000;
+                        const baseFare = 10; // Minimal base charge
+                        const perKmRate = 1.0; // Rs. 1.0 per km (Normal passenger bus rate)
+                        const calculatedPrice = Math.round(baseFare + (distanceKm * perKmRate));
+                        
+                        document.getElementById('price-container').style.display = 'flex';
+                        document.getElementById('estimated-price').textContent = '₹' + calculatedPrice;
+                        
+                        window.currentRidePrice = calculatedPrice;
+                    });
+                }
+            }
+        }
+
+        // Listen for input changes
+        document.getElementById('starting-from').addEventListener('blur', showRoute);
+        document.getElementById('going-to').addEventListener('blur', showRoute);
     </script>
 </body>
 </html>

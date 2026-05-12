@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Shared Rides - GoTogether</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { height: 100%; font-family: 'Inter', sans-serif; background-color: #787878; }
+        body { max-width: 390px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background-color: #e4e4e4; border-left: 1px solid #787878; border-right: 1px solid #787878; display: flex; flex-direction: column; overflow-x: hidden; }
+        .page-header { display: flex; align-items: center; gap: 12px; padding: 28px 22px 20px; }
+        .back-btn { font-size: 22px; color: #C99700; cursor: pointer; line-height: 1; text-decoration: none; font-weight: 400; }
+        .page-header-title { font-size: 22px; font-weight: 700; color: #C99700; }
+        .list-container { flex: 1; padding: 10px 22px 40px; display: flex; flex-direction: column; gap: 12px; }
+        .empty-state { text-align: center; margin-top: 60px; color: #888; }
+        .empty-state svg { width: 64px; height: 64px; fill: #ccc; margin-bottom: 12px; }
+        .empty-state h3 { color: #333; font-weight: 600; margin-bottom: 6px; }
+        .empty-state p { font-size: 14px; }
+        @media (min-width: 430px) { body { border-radius: 44px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); min-height: min(844px, 100dvh); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); } }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <a class="back-btn" href="profile.html">←</a>
+        <span class="page-header-title">My Shared Rides</span>
+    </div>
+    <div class="list-container" id="list-container">
+        <!-- JS will populate this -->
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('list-container');
+            let data = JSON.parse(localStorage.getItem('gt_sharedRides') || '[]');
+
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H15V3H9v2H6.5c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-5h14v5zM7.5 14c-.83 0-1.5.67-1.5 1.5S6.67 17 7.5 17s1.5-.67 1.5-1.5S8.33 14 7.5 14zm9 0c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/></svg>
+                        <h3>No Shared Rides</h3>
+                        <p>You haven't shared any rides yet.</p>
+                    </div>
+                `;
+            } else {
+                // Future expansion: render list
+            }
+        });
+    </script>
+</body>
+</html>

@@ -455,10 +455,81 @@
             // Update card city names
             ['from-1','from-2'].forEach(id => document.getElementById(id).textContent = from);
             ['to-1','to-2'].forEach(id => document.getElementById(id).textContent = to);
+
+            // Load dynamically posted rides
+            const availableRides = JSON.parse(localStorage.getItem('gt_availableRides') || '[]');
+            const resultsList = document.querySelector('.results-list');
+            
+            availableRides.reverse().forEach(ride => {
+                // If route matches (case insensitive), render it at the top
+                if (ride.from.toLowerCase() === from.toLowerCase() && ride.to.toLowerCase() === to.toLowerCase()) {
+                    const cardHtml = `
+                        <div class="ride-card" onclick="bookRide('${ride.driver}', '${ride.vehicle}', ${ride.price})">
+                            <div class="card-top">
+                                <div class="card-city">
+                                    <span class="city-name">${ride.from}</span>
+                                    <span class="city-time">${ride.time}</span>
+                                </div>
+                                <div class="duration-wrap">
+                                    <span class="duration-text">${ride.duration}</span>
+                                    <div class="duration-line"></div>
+                                </div>
+                                <div class="card-city" style="align-items: flex-end;">
+                                    <span class="city-name">${ride.to}</span>
+                                    <span class="city-time">--:--</span>
+                                </div>
+                            </div>
+                            <div class="card-bottom">
+                                <div class="vehicle-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+                                </div>
+                                <div class="driver-info">
+                                    <div class="driver-avatar"><svg viewBox="0 0 24 24"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></div>
+                                    <div class="driver-name">${ride.driver.replace(' ', '<br>')}</div>
+                                </div>
+                                <div class="seats-info">
+                                    <div style="background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 14px; margin-right: 8px;">₹${ride.price}</div>
+                                    <div class="seats-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></div>
+                                    <span class="seats-count">${ride.seats}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    resultsList.insertAdjacentHTML('afterbegin', cardHtml);
+                }
+            });
         })();
 
-        function bookRide(driver, vehicle) {
-            alert(`Booking confirmed!\nDriver: ${driver}\nVehicle: ${vehicle}`);
+        function bookRide(driver, vehicle, price) {
+            // Get current user's name
+            const first = localStorage.getItem('gt_firstName') || 'User';
+            const last  = localStorage.getItem('gt_lastName') || '';
+            const currentUser = (first + ' ' + last).trim() || 'A Rider';
+
+            // Get route details
+            const from = document.getElementById('display-from').textContent;
+            const to = document.getElementById('display-to').textContent;
+            const date = document.getElementById('display-date').textContent;
+
+            // Create notification
+            const notif = {
+                id: Date.now().toString(),
+                type: 'booking_request',
+                title: `${currentUser} has requested to book your ride 🔥🔥`,
+                sub: `Your ride from ${from} to ${to} on ${date} has been requested by ${currentUser}`,
+                driver: driver,
+                rider: currentUser,
+                status: 'pending',
+                from: from,
+                to: to,
+                date: date
+            };
+
+            let notifications = JSON.parse(localStorage.getItem('gt_notifications') || '[]');
+            notifications.push(notif);
+            localStorage.setItem('gt_notifications', JSON.stringify(notifications));
+
+            alert(`Booking request sent to ${driver}!`);
         }
     </script>
 </body>

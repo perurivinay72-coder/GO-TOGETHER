@@ -122,41 +122,101 @@
     </div>
 
     <!-- Notifications -->
-    <div class="notif-list">
-
-        <div class="notif-item" id="notif-1">
-            <span class="notif-bullet">•</span>
-            <div class="notif-body">
-                <span class="notif-title">Leela Nagababu has booked your ride 🔥🔥</span>
-                <span class="notif-sub">Your ride form Bhimavaram to Kakinada on 29-02-2026 has booked by Leela Nagababu</span>
-            </div>
-        </div>
-
-        <div class="notif-item" id="notif-2">
-            <span class="notif-bullet">•</span>
-            <div class="notif-body">
-                <span class="notif-title">Sanku Santhosh has Accepted your booking 🔥</span>
-                <span class="notif-sub">You have booked ride form Bhimavaram to Chebrol on 27-02-2025 has Accepted by Sanku Santhosh</span>
-            </div>
-        </div>
-
-        <div class="notif-item" id="notif-3">
-            <span class="notif-bullet">•</span>
-            <div class="notif-body">
-                <span class="notif-title">We Hope you will enjoy the journey with Us 🔥🔥</span>
-                <span class="notif-sub">We are thanking you for joining the journey with us. We hope our app will be helpful to you.</span>
-            </div>
-        </div>
-
-        <div class="notif-item" id="notif-4">
-            <span class="notif-bullet">•</span>
-            <div class="notif-body">
-                <span class="notif-title">Your account has been created successfully 🔥</span>
-                <span class="notif-sub">We are thanking you for joining the journey with us. We hope our app will be helpful to you.</span>
-            </div>
-        </div>
-
+    <div class="notif-list" id="notif-list">
+        <!-- Notifications will be loaded here dynamically -->
     </div>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const notifList = document.getElementById('notif-list');
+            let notifications = JSON.parse(localStorage.getItem('gt_notifications') || '[]');
+
+            function renderNotifications() {
+                notifList.innerHTML = '';
+
+                if (notifications.length === 0) {
+                    notifList.innerHTML = `
+                        <div style="text-align: center; margin-top: 50px; color: #888;">
+                            <svg viewBox="0 0 24 24" style="width: 60px; height: 60px; fill: #ccc; margin-bottom: 10px;">
+                                <path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.91V4a1 1 0 1 0-2 0v1.09A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                                <line x1="3" y1="3" x2="21" y2="21" stroke="#ccc" stroke-width="2" />
+                            </svg>
+                            <h3 style="color: #333; font-weight: 600;">No Notifications</h3>
+                            <p style="font-size: 14px; margin-top: 5px;">You don't have any notifications yet.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Show newest notifications first
+                [...notifications].reverse().forEach(notif => {
+                    const item = document.createElement('div');
+                    item.className = 'notif-item';
+                    
+                    let actionHtml = '';
+                    // Only show buttons if it's a pending booking request
+                    if (notif.type === 'booking_request' && notif.status === 'pending') {
+                        actionHtml = `
+                            <div class="notif-actions" style="margin-top: 10px; display: flex; gap: 10px;">
+                                <button onclick="handleAction('${notif.id}', 'Accepted')" style="flex:1; padding: 8px; background: #C99700; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">Accept</button>
+                                <button onclick="handleAction('${notif.id}', 'Rejected')" style="flex:1; padding: 8px; background: #e4e4e4; color: #333; border: 1px solid #ccc; border-radius: 8px; font-weight: 600; cursor: pointer; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">Reject</button>
+                            </div>
+                        `;
+                    } else if (notif.type === 'booking_request' && notif.status !== 'pending') {
+                        let chatBtn = notif.status === 'Accepted' ? `<button onclick="window.location.href='chat.html?partner=${encodeURIComponent(notif.rider)}'" style="margin-top: 8px; padding: 6px 12px; background: #fff; border: 1px solid #C99700; color: #C99700; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; transition: 0.2s;">💬 Chat with ${notif.rider}</button>` : '';
+                        actionHtml = `
+                            <div style="margin-top: 8px; font-size: 12px; font-weight: 600; color: ${notif.status === 'Accepted' ? '#2e8b57' : '#d9534f'};">
+                                You ${notif.status} this request.
+                            </div>
+                            ${chatBtn}
+                        `;
+                    } else if (notif.type === 'booking_response' && notif.title.includes('Accepted')) {
+                        actionHtml = `
+                            <button onclick="window.location.href='chat.html?partner=${encodeURIComponent(notif.driver)}'" style="margin-top: 8px; padding: 6px 12px; background: #C99700; border: none; color: #fff; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; transition: 0.2s;">💬 Chat with ${notif.driver}</button>
+                        `;
+                    }
+
+                    item.innerHTML = `
+                        <span class="notif-bullet">•</span>
+                        <div class="notif-body">
+                            <span class="notif-title">${notif.title}</span>
+                            <span class="notif-sub">${notif.sub}</span>
+                            ${actionHtml}
+                        </div>
+                    `;
+                    notifList.appendChild(item);
+                });
+            }
+
+            window.handleAction = function(id, action) {
+                let notifications = JSON.parse(localStorage.getItem('gt_notifications') || '[]');
+                const notifIndex = notifications.findIndex(n => n.id === id);
+                
+                if (notifIndex > -1) {
+                    const reqNotif = notifications[notifIndex];
+                    reqNotif.status = action; // 'Accepted' or 'Rejected'
+                    
+                    // Add response notification for the rider
+                    const responseNotif = {
+                        id: Date.now().toString(),
+                        type: 'booking_response',
+                        title: `${reqNotif.driver} has ${action} your booking 🔥`,
+                        sub: `Your booking from ${reqNotif.from} to ${reqNotif.to} on ${reqNotif.date} has been ${action} by ${reqNotif.driver}.`,
+                        driver: reqNotif.driver,
+                        rider: reqNotif.rider,
+                        status: 'read'
+                    };
+                    
+                    notifications.push(responseNotif);
+                    localStorage.setItem('gt_notifications', JSON.stringify(notifications));
+                    
+                    // Reload the page to reflect changes
+                    window.location.reload();
+                }
+            };
+
+            renderNotifications();
+        });
+    </script>
 </body>
 </html>
